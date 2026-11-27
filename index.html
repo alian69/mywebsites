@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d0b">
+  <meta name="description" content="A clean directory of websites and projects.">
+  <title>My Websites</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b09;
+      --surface: #111511;
+      --surface-2: #171d17;
+      --line: #293229;
+      --text: #f4f7f3;
+      --muted: #9aa69a;
+      --green: #67df82;
+      --green-dark: #183d23;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+    .topbar {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      padding: 14px max(18px, calc((100vw - 980px) / 2));
+      background: rgba(9, 11, 9, .94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .search-wrap { display: flex; align-items: center; gap: 8px; }
+    .search-input {
+      width: 0;
+      min-width: 0;
+      padding: 11px 0;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid transparent;
+      border-radius: 11px;
+      outline: none;
+      opacity: 0;
+      transform: translateX(12px);
+      visibility: hidden;
+      transition: width .28s ease, padding .28s ease, opacity .22s ease, transform .28s ease, border-color .28s ease;
+    }
+    .search-input::placeholder { color: #758075; }
+    .search-input.open {
+      width: min(55vw, 300px);
+      padding: 11px 13px;
+      border-color: var(--line);
+      opacity: 1;
+      transform: translateX(0);
+      visibility: visible;
+    }
+    .search-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 15px;
+      color: #071009;
+      background: var(--green);
+      border: 0;
+      border-radius: 11px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .16s ease, background .16s ease;
+    }
+    .search-button:active { transform: scale(.97); }
+    main { width: min(980px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 56px; }
+    .intro { margin: 0 0 20px; }
+    .intro h1 { margin: 0; font-size: clamp(25px, 5vw, 34px); letter-spacing: -.8px; }
+    .intro p { margin: 7px 0 0; color: var(--muted); font-size: 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .site-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      padding: 13px;
+      text-align: left;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+    .site-card:hover { border-color: #477e50; background: var(--surface-2); }
+    .site-card:active { transform: scale(.985); }
+    .site-icon {
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #202820;
+      border: 1px solid #344334;
+      border-radius: 13px;
+    }
+    .site-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .site-icon svg { width: 29px; height: 29px; }
+    .site-copy { min-width: 0; }
+    .site-name { display: block; overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .site-owner { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .empty {
+      grid-column: 1 / -1;
+      padding: 35px 15px;
+      color: var(--muted);
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+    }
+    .detail {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0,0,0,.72);
+    }
+    .detail.open { display: flex; animation: fade .18s ease both; }
+    .panel {
+      width: min(620px, 100%);
+      max-height: min(88vh, 850px);
+      overflow: auto;
+      padding: 22px;
+      background: #101410;
+      border: 1px solid #344234;
+      border-radius: 22px;
+      box-shadow: 0 24px 90px rgba(0,0,0,.45);
+      animation: rise .22s ease both;
+    }
+    .panel-head { display: flex; align-items: flex-start; gap: 14px; }
+    .panel-icon { width: 64px; height: 64px; flex-basis: 64px; border-radius: 17px; }
+    .panel-title { min-width: 0; flex: 1; }
+    .panel-title h2 { margin: 2px 0 5px; font-size: 22px; overflow-wrap: anywhere; }
+    .panel-title p { margin: 0; color: var(--muted); font-size: 13px; }
+    .close {
+      width: 38px; height: 38px; flex: 0 0 38px;
+      color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--line); border-radius: 11px; cursor: pointer;
+    }
+    .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 20px 0; }
+    .fact { padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+    .fact-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .7px; }
+    .fact-value { font-size: 13px; font-weight: 650; }
+    .section-label { margin: 20px 0 9px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+    .works { margin: 0; padding-left: 19px; color: #dce5dc; font-size: 14px; line-height: 1.7; }
+    .link-line {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 9px; padding: 11px 12px; color: var(--green);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 11px;
+      font-size: 12px; overflow-wrap: anywhere; text-decoration: none;
+    }
+    .link-line span { color: var(--muted); flex: 0 0 auto; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+    .action {
+      display: flex; justify-content: center; align-items: center;
+      min-height: 46px; padding: 10px; color: #071009;
+      background: var(--green); border: 0; border-radius: 12px;
+      font-weight: 750; text-decoration: none; cursor: pointer;
+    }
+    .action.secondary { color: var(--text); background: var(--surface-2); border: 1px solid var(--line); }
+    .note { margin: 13px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 520px) {
+      main { width: min(100% - 24px, 980px); padding-top: 20px; }
+      .grid { gap: 9px; }
+      .site-card { gap: 9px; padding: 10px; border-radius: 13px; }
+      .site-icon { width: 40px; height: 40px; flex-basis: 40px; border-radius: 11px; }
+      .site-name { font-size: 12px; }
+      .site-owner { font-size: 11px; }
+      .panel { padding: 18px; }
+    }
+    @media (max-width: 350px) {
+      .grid { grid-template-columns: 1fr; }
+      .facts { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="search" placeholder="Search websites..." aria-label="Search websites">
+      <button id="searchButton" class="search-button" type="button" aria-expanded="false" aria-controls="searchInput">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        Search
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Websites</h1>
+      <p>A collection of projects and tools.</p>
+    </section>
+    <section id="websiteGrid" class="grid" aria-label="Websites"></section>
+  </main>
+
+  <div id="detail" class="detail" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <article class="panel">
+      <div class="panel-head">
+        <div id="detailIcon" class="site-icon panel-icon"></div>
+        <div class="panel-title">
+          <h2 id="detailName"></h2>
+          <p id="detailOwner"></p>
+        </div>
+        <button id="closeDetail" class="close" type="button" aria-label="Close details">✕</button>
+      </div>
+      <div class="facts">
+        <div class="fact"><span class="fact-label">Hosted by</span><span id="detailHost" class="fact-value"></span></div>
+        <div class="fact"><span class="fact-label">Installable</span><span id="detailInstall" class="fact-value"></span></div>
+      </div>
+      <h3 class="section-label">What it does</h3>
+      <ul id="detailWorks" class="works"></ul>
+      <h3 class="section-label">Website link</h3>
+      <a id="detailWebsite" class="link-line" target="_blank" rel="noopener noreferrer"><span>Open link ↗</span></a>
+      <h3 class="section-label">Repository link</h3>
+      <a id="detailRepo" class="link-line" target="_blank" rel="noopener noreferrer"><span>Open repository ↗</span></a>
+      <div class="actions">
+        <a id="openWebsite" class="action" target="_blank" rel="noopener noreferrer">Open website</a>
+        <a id="openRepo" class="action secondary" target="_blank" rel="noopener noreferrer">Open repo</a>
+      </div>
+
+    </article>
+  </div>
+
+  <script>
+    const sites = [
+      {
+        name: "Chess Noir", url: "https://sifat8668.github.io/Chess-noir/",
+        repo: "https://github.com/sifat8668/Chess-noir", owner: "sifat8668",
+        icon: "chess", install: "No",
+        works: ["A chess-focused website and playing experience."]
+      },
+      {
+        name: "TekHaven", url: "https://sifat8668.github.io/TekHaven/",
+        repo: "https://github.com/sifat8668/TekHaven", owner: "sifat8668",
+        icon: "store", install: "No",
+        works: ["An online bookstore for browsing books.", "Shopping flow with cart and account features."]
+      },
+      {
+        name: "M-packs", url: "https://sifat8668.github.io/M-packs/",
+        repo: "https://github.com/sifat8668/M-packs", owner: "sifat8668",
+        icon: "minecraft", install: "No",
+        works: ["A collection and browsing site for Minecraft PE packs."]
+      },
+      {
+        name: "Shadow Flip", url: "https://sifat8668.github.io/Shadow-flip/",
+        repo: "https://github.com/sifat8668/Shadow-flip", owner: "sifat8668",
+        icon: "game", install: "No",
+        works: ["A browser game built around a shadow-flipping game concept."]
+      },
+      {
+        name: "HTML Viewer", url: "https://sifat8668.github.io/HTML-viewer/",
+        repo: "https://github.com/sifat8668/HTML-viewer", owner: "sifat8668",
+        icon: "code", install: "Yes — installable",
+        works: ["Edit HTML, CSS and JavaScript in the browser.", "Live preview, code checking, formatting and developer tools.", "Works offline and can be installed like an app."]
+      },
+      {
+        name: "Mini Arcade", url: "https://sifat8668.github.io/mini-arcade/",
+        repo: "https://github.com/sifat8668/mini-arcade", owner: "sifat8668",
+        icon: "arcade", install: "Yes",
+        works: ["A collection of mini browser games."]
+      },
+      {
+        name: "M-packs App", url: "https://sifat8668.github.io/Mpacksapp/",
+        repo: "https://github.com/sifat8668/Mpacksapp", owner: "sifat8668",
+        icon: "minecraft", install: "No",
+        works: ["An app-style companion for Minecraft PE packs."]
+      },
+      {
+        name: "Hy-cl", url: "https://alian69.github.io/Hy-cl/",
+        repo: "https://github.com/alian69/Hy-cl", owner: "alian69",
+        icon: "tools", install: "No",
+        works: ["A web project. Project description has not been confirmed."]
+      },
+      {
+        name: "Comd", url: "https://alian69.github.io/Comd/",
+        repo: "https://github.com/alian69/Comd", owner: "alian69",
+        icon: "terminal", install: "No",
+        works: ["A web project. Project description has not been confirmed."]
+      },
+      {
+        name: "Identity", url: "https://alian69.github.io/identity/",
+        repo: "https://github.com/alian69/identity", owner: "alian69",
+        icon: "identity", install: "No",
+        works: ["A searchable directory of people and their stories.", "Bilingual Bangla and English interface.", "Search across names, aliases, quotations and profile details."]
+      },
+      {
+        name: "Shadow Flip (Old Version)", url: "https://alian69.github.io/First-/",
+        repo: "https://github.com/alian69/First-", owner: "alian69",
+        icon: "game", install: "No", old: true,
+        works: ["The old version of the Shadow Flip game website."]
+      },
+      {
+        name: "M-packs (Old Version)", url: "https://alian69.github.io/Minecraft-pack/",
+        repo: "https://github.com/alian69/Minecraft-pack", owner: "alian69",
+        icon: "minecraft", install: "No", old: true,
+        works: ["The old version of the M-packs website."]
+      },
+      {
+        name: "My Websites", url: "https://alian69.github.io/mywebsites/",
+        repo: "https://github.com/alian69/mywebsites", owner: "alian69",
+        icon: "web", install: "No",
+        works: ["A directory page for collecting website links."]
+      }
+    ];
+
+    const iconArt = {
+      chess: '<svg viewBox="0 0 40 40" fill="none"><path d="M12 31h17M15 27h13l-2-8-5-4-5 4-1 8Z" stroke="#75e18b" stroke-width="2.2" stroke-linejoin="round"/><path d="m17 15 2-6 5 2 2 5M18 10l-3-3m9 4 3-3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+      store: '<svg viewBox="0 0 40 40" fill="none"><path d="M8 17h24l-2-9H10l-2 9Z" stroke="#75e18b" stroke-width="2.2"/><path d="M11 17v15h18V17M16 32V22h8v10" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 17c0 5 7 5 7 0 0 5 10 5 10 0 0 5 7 5 7 0" stroke="#75e18b" stroke-width="2"/></svg>',
+      minecraft: '<svg viewBox="0 0 40 40" fill="none"><path d="M7 12 20 5l13 7v16l-13 7-13-7V12Z" stroke="#75e18b" stroke-width="2.2" stroke-linejoin="round"/><path d="m7 12 13 7 13-7M20 19v16M13 9l13 7" stroke="#fff" stroke-width="2"/></svg>',
+      game: '<svg viewBox="0 0 40 40" fill="none"><path d="M11 13h18a6 6 0 0 1 5.8 7.5l-2 7a4 4 0 0 1-6.5 1.9L22 26h-4l-4.3 3.4a4 4 0 0 1-6.5-1.9l-2-7A6 6 0 0 1 11 13Z" stroke="#75e18b" stroke-width="2.2"/><path d="M13 18v7m-3.5-3.5h7M26 19h.1M30 23h.1" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      code: '<svg viewBox="0 0 40 40" fill="none"><path d="m14 12-8 8 8 8m12-16 8 8-8 8m-4-19-4 22" stroke="#75e18b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      arcade: '<svg viewBox="0 0 40 40" fill="none"><rect x="8" y="5" width="24" height="30" rx="5" stroke="#75e18b" stroke-width="2.2"/><rect x="12" y="10" width="16" height="11" rx="2" stroke="#fff" stroke-width="2"/><path d="M16 27v5m-2.5-2.5h5M25 28h.1M28 31h.1" stroke="#75e18b" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      tools: '<svg viewBox="0 0 40 40" fill="none"><path d="m23 8 9 9-5 5-9-9a8 8 0 0 1-10 10l-3 3 9 9 3-3a8 8 0 0 1 10-10" stroke="#75e18b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      terminal: '<svg viewBox="0 0 40 40" fill="none"><rect x="5" y="7" width="30" height="26" rx="4" stroke="#75e18b" stroke-width="2.2"/><path d="m11 16 5 4-5 4m10 0h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      identity: '<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="14" r="6" stroke="#75e18b" stroke-width="2.2"/><path d="M8 33c1-7 5-11 12-11s11 4 12 11" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="30" cy="10" r="2" fill="#75e18b"/></svg>',
+      web: '<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="14" stroke="#75e18b" stroke-width="2.2"/><path d="M6 20h28M20 6c4 4 6 9 6 14s-2 10-6 14c-4-4-6-9-6-14s2-10 6-14Z" stroke="#fff" stroke-width="2"/></svg>'
+    };
+
+    const grid = document.getElementById("websiteGrid");
+    const detail = document.getElementById("detail");
+    const searchInput = document.getElementById("searchInput");
+    const searchButton = document.getElementById("searchButton");
+
+    function fallbackIcon(type) {
+      return iconArt[type] || iconArt.web;
+    }
+
+    function makeIcon(container, site, tryRepositoryImages = true) {
+      container.innerHTML = fallbackIcon(site.icon);
+      if (!tryRepositoryImages) return;
+
+      // Try common project icon filenames first; use the matching inline SVG if none exists.
+      const candidates = ["icon.png", "favicon.png", "logo.png", "favicon.ico"];
+      let index = 0;
+      const tryNext = () => {
+        if (index >= candidates.length) return;
+        const img = new Image();
+        img.alt = site.name + " icon";
+        img.onload = () => { container.innerHTML = ""; container.appendChild(img); };
+        img.onerror = () => { index++; tryNext(); };
+        img.src = site.url + candidates[index];
+      };
+      tryNext();
+    }
+
+    function render(list) {
+      grid.innerHTML = "";
+      if (!list.length) {
+        grid.innerHTML = '<div class="empty">No websites found.</div>';
+        return;
+      }
+      list.forEach(site => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "site-card";
+        card.innerHTML = '<span class="site-icon" aria-hidden="true"></span><span class="site-copy"><span class="site-name"></span><span class="site-owner"></span></span>';
+        card.querySelector(".site-name").textContent = site.name;
+        card.querySelector(".site-owner").textContent = "Hosted by " + site.owner;
+        makeIcon(card.querySelector(".site-icon"), site);
+        card.addEventListener("click", () => showDetails(site));
+        grid.appendChild(card);
+      });
+    }
+
+    function showDetails(site) {
+      document.getElementById("detailName").textContent = site.name;
+      document.getElementById("detailOwner").textContent = "Hosted on GitHub Pages";
+      document.getElementById("detailHost").textContent = site.owner;
+      document.getElementById("detailInstall").textContent = site.install;
+      const icon = document.getElementById("detailIcon");
+      makeIcon(icon, site);
+      const works = document.getElementById("detailWorks");
+      works.innerHTML = "";
+      site.works.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        works.appendChild(li);
+      });
+      const website = document.getElementById("detailWebsite");
+      const repo = document.getElementById("detailRepo");
+      const openWebsite = document.getElementById("openWebsite");
+      const openRepo = document.getElementById("openRepo");
+      website.href = openWebsite.href = site.url;
+      repo.href = openRepo.href = site.repo;
+      website.textContent = site.url;
+      repo.textContent = site.repo;
+      detail.classList.add("open");
+      document.body.style.overflow = "hidden";
+      document.getElementById("closeDetail").focus();
+    }
+
+    function closeDetails() {
+      detail.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    // Shuffle current websites; legacy versions always remain at the bottom.
+    const oldSites = sites.filter(site => site.old);
+    const currentSites = sites.filter(site => !site.old);
+    const shuffled = [...currentSites];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    const homeOrder = [...shuffled, ...oldSites];
+    render(homeOrder);
+
+    searchButton.addEventListener("click", () => {
+      const opening = !searchInput.classList.contains("open");
+      searchInput.classList.toggle("open", opening);
+      searchButton.setAttribute("aria-expanded", String(opening));
+      if (opening) {
+        searchInput.focus();
+      } else {
+        searchInput.value = "";
+        render(homeOrder);
+      }
+    });
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      const matches = site => [
+        site.name, site.owner, site.install, site.url, site.repo,
+        site.icon, ...(site.works || [])
+      ].join(" ").toLowerCase().includes(q);
+      const currentMatches = shuffled.filter(matches);
+      const oldMatches = oldSites.filter(matches);
+      render([...currentMatches, ...oldMatches]);
+    });
+
+    document.getElementById("closeDetail").addEventListener("click", closeDetails);
+    detail.addEventListener("click", event => { if (event.target === detail) closeDetails(); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && detail.classList.contains("open")) closeDetails();
+    });
+  </script>
+</body>
+</html>
