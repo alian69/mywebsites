@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0d0b">
+  <link rel="icon" type="image/png" href="https://alian69.github.io/mywebsites/icon.png">
   <meta name="description" content="A clean directory of websites and projects.">
   <title>My Websites</title>
   <style>
@@ -362,7 +363,7 @@
       {
         name: "My Websites", url: "https://alian69.github.io/mywebsites/",
         repo: "https://github.com/alian69/mywebsites", owner: "alian69",
-        icon: "web", install: "No",
+        icon: "web", iconUrl: "https://alian69.github.io/mywebsites/icon.png", install: "No",
         works: ["A directory page for collecting website links."]
       }
     ];
@@ -395,6 +396,15 @@
     function makeIcon(container, site, tryRepositoryImages = true) {
       const fallback = fallbackIcon(site.icon);
       container.innerHTML = fallback;
+
+      if (site.iconUrl) {
+        const img = document.createElement("img");
+        img.alt = site.name + " icon";
+        img.decoding = "async";
+        img.src = site.iconUrl;
+        container.replaceChildren(img);
+        return;
+      }
 
       // TekHaven's remote icon files render inconsistently; use its clean built-in store icon.
       if (!tryRepositoryImages || site.name === "TekHaven") return;
