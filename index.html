@@ -399,6 +399,16 @@
       // TekHaven's remote icon files render inconsistently; use its clean built-in store icon.
       if (!tryRepositoryImages || site.name === "TekHaven") return;
 
+      // Multi-tools keeps its actual app icon inside the assets folder.
+      if (site.name === "Multi-tools") {
+        const img = document.createElement("img");
+        img.alt = site.name + " icon";
+        img.decoding = "async";
+        img.src = "https://raw.githubusercontent.com/alian69/multi-tools/main/assets/icon-192.png";
+        container.replaceChildren(img);
+        return;
+      }
+
       const cached = iconCache.get(site.url);
       if (cached === null) return;
       if (typeof cached === "string") {
