@@ -40,8 +40,9 @@
       z-index: 10;
       top: 0;
       display: flex;
+      flex-direction: column;
       justify-content: flex-end;
-      align-items: center;
+      align-items: flex-end;
       gap: 10px;
       padding: 14px max(18px, calc((100vw - 980px) / 2));
       background: rgba(9, 11, 9, .94);
@@ -49,6 +50,7 @@
       backdrop-filter: blur(14px);
     }
     .search-wrap { display: flex; align-items: center; gap: 8px; }
+    .company-note { margin: 0; color: var(--muted); font-size: 11px; text-align: right; }
     .search-input {
       width: 0;
       min-width: 0;
@@ -242,6 +244,7 @@
         Search
       </button>
     </div>
+    <p class="company-note">All websites are made by ALIAN.</p>
   </header>
 
   <main>
@@ -359,6 +362,18 @@
         repo: "https://github.com/alian69/multi-tools", owner: "alian69",
         icon: "tools", install: "Yes",
         works: ["A free, open-source collection of digital utilities in one website.", "Provides tools for everyday tasks, file handling, conversions and productivity.", "Installable as a web app." ]
+      },
+      {
+        name: "Rovix AI", url: "https://alian69.github.io/RovixAI/",
+        repo: "https://github.com/alian69/RovixAI", owner: "alian69",
+        icon: "web", iconUrl: "https://alian69.github.io/RovixAI/RovixAI-icon.png", install: "No",
+        works: ["An offline-first Android media editor for video, photo, audio, animation and multi-track projects.", "Provides APK downloads and installation information."]
+      },
+      {
+        name: "Volume Guard", url: "https://alian69.github.io/Volume-Guard/",
+        repo: "https://github.com/alian69/Volume-Guard", owner: "alian69",
+        icon: "web", iconUrl: "https://alian69.github.io/Volume-Guard/Volume-Guard-icon.png", install: "No",
+        works: ["A simple Android app for adjusting device audio volume.", "Provides APK downloads and installation information."]
       },
       {
         name: "My Websites", url: "https://alian69.github.io/mywebsites/",
