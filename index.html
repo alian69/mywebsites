@@ -244,7 +244,7 @@
         Search
       </button>
     </div>
-    <p class="company-note">All websites are made by ALIAN.</p>
+    <p class="company-note">All websites are made by ALIAN (a company).</p>
   </header>
 
   <main>
@@ -426,10 +426,15 @@
 
       // Multi-tools keeps its actual app icon inside the assets folder.
       if (site.name === "Multi-tools") {
+        // Use the GitHub Pages asset URL rather than the raw GitHub host.
+        // Keep the icon area transparent so the PNG's transparent pixels stay transparent.
+        container.style.background = "transparent";
+        container.style.borderColor = "transparent";
         const img = document.createElement("img");
         img.alt = site.name + " icon";
         img.decoding = "async";
-        img.src = "https://raw.githubusercontent.com/alian69/multi-tools/main/assets/icon-192.png";
+        img.onerror = () => { container.innerHTML = fallback; };
+        img.src = "https://alian69.github.io/multi-tools/assets/icon-192.png";
         container.replaceChildren(img);
         return;
       }
